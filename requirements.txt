@@ -1,5 +1,5 @@
 streamlit>=1.35,<2.0
-tensorflow>=2.16,<2.20
+tensorflow>=2.22.1,<2.23
 librosa>=0.10.2
 numpy>=1.26,<2.2
 pandas>=2.1
