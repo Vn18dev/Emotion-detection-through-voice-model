@@ -28,7 +28,7 @@ with st.sidebar:
     st.header("About this project")
     st.write("Upload a voice note or record speech, then run the trained emotion classifier.")
     st.markdown("**Supported emotions**")
-    st.write("Neutral · Happy · Sad · Angry · Fearful · Disgust · Surprised")
+    st.write("Neutral · Calm · Happy · Sad · Angry · Fearful · Disgust · Surprised")
     st.divider()
     st.caption("Predictions are estimates of vocal expression, not a diagnosis or a definitive statement about someone's feelings.")
 
