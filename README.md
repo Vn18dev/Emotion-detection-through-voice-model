@@ -48,6 +48,7 @@ Example emotion categories include:
 | Emotion | Description |
 |---|---|
 | Angry | Voice expressing anger or frustration |
+| Calm | Voice expressing a calm or relaxed state |
 | Happy | Voice expressing happiness or excitement |
 | Neutral | Voice with relatively neutral vocal expression |
 | Sad | Voice expressing sadness |
@@ -55,7 +56,7 @@ Example emotion categories include:
 | Disgust | Voice expressing disgust |
 | Surprise | Voice expressing surprise |
 
-**Note:** The actual prediction classes are determined by the emotion subfolders in the training dataset and the generated `labels.json` file.
+**Note:** The trained model currently supports `angry`, `calm`, `disgust`, `fear`, `happy`, `neutral`, `sad`, and `surprise`. The actual prediction classes are also determined by the generated `labels.json` file.
 
 ---
 
@@ -110,6 +111,9 @@ The model learns relevant patterns from audio spectrograms to classify different
 | Feature Normalization | Applied |
 | Output | Emotion Classification |
 | Model Format | Keras (`.keras`) |
+| Training Data | TESS and female RAVDESS recordings |
+| Training Classes | Angry, Calm, Disgust, Fear, Happy, Neutral, Sad, Surprise |
+| Class Imbalance Handling | Balanced class weights |
 
 ---
 
@@ -128,14 +132,15 @@ Emotion detection through voice model/
 │   ├── audio_utils.py
 │   ├── model.py
 │   ├── predict.py
-│   └── train.py
-│
-├── dataset/
-│   └── female/
-│       ├── angry/
-│       ├── happy/
-│       ├── neutral/
-│       └── ... 
+│   ├── train.py
+│   └── dataset/
+│       ├── ravdess/
+│       │   └── Actor_02/
+│       │       └── 03-01-03-...-02.wav
+│       └── tess/
+│           ├── OAF_angry/
+│           ├── YAF_angry/
+│           └── ...
 │
 ├── models/
 │   ├── emotion_model.keras
@@ -159,7 +164,7 @@ Emotion detection through voice model/
 | `src/model.py` | CNN-LSTM model architecture |
 | `src/predict.py` | Model loading and emotion prediction |
 | `src/train.py` | Dataset loading, training, validation, and evaluation |
-| `dataset/` | Contains labelled audio training samples |
+| `src/dataset/` | Contains the TESS and female RAVDESS audio training datasets |
 | `models/` | Stores trained models and emotion class labels |
 | `reports/` | Stores evaluation results and prediction history |
 
@@ -169,42 +174,33 @@ Emotion detection through voice model/
 
 ## 📊 Dataset Preparation
 
-The model is designed to train using labelled audio recordings organized into emotion-specific folders.
+The model is designed to train using the TESS and female RAVDESS datasets. TESS folders are interpreted by emotion name, while RAVDESS emotion codes and female actor IDs are read from each filename.
 
 ### Dataset Directory Structure
 
-Place the training audio files inside `dataset/female/`, with one subfolder for each emotion category.
+The current combined dataset layout is stored under `src/dataset/`:
 
 ```text
-dataset/
+src/dataset/
 │
-└── female/
-    │
-    ├── angry/
-    │   ├── speaker01_clip01.wav
-    │   └── speaker02_clip01.wav
-    │
-    ├── happy/
-    │   ├── speaker01_clip02.wav
-    │   └── speaker03_clip01.wav
-    │
-    ├── neutral/
-    │   ├── speaker02_clip02.wav
-    │   └── speaker03_clip02.wav
-    │
-    ├── sad/
-    │   ├── speaker01_clip03.wav
-    │   └── speaker04_clip01.wav
-    │
-    └── fear/
-        ├── speaker02_clip03.wav
-        └── speaker05_clip01.wav
+├── tess/
+│   ├── OAF_angry/
+│   ├── YAF_angry/
+│   ├── OAF_happy/
+│   └── YAF_happy/
+│
+└── ravdess/
+    ├── Actor_02/
+    ├── Actor_04/
+    └── ...
 ```
 
 ### Dataset Requirements
 
-- Audio recordings must be organized into emotion-specific folders.
-- Folder names are automatically interpreted as emotion labels.
+- TESS recordings must be organized into emotion-specific folders such as `OAF_angry` or `YAF_happy`.
+- RAVDESS recordings must retain the original filename format so emotion codes and actor IDs can be parsed.
+- RAVDESS actor IDs with an even number are used because they represent female speakers in this project.
+- TESS and RAVDESS emotion labels are normalized into a shared set: angry, calm, disgust, fear, happy, neutral, sad, and surprise.
 - Supported audio formats include WAV, MP3, M4A, OGG, and FLAC.
 - Each emotion category should contain at least two usable recordings for the stratified training split.
 - Recordings must be labelled correctly.
@@ -307,6 +303,8 @@ After successful training, the application generates the following files:
 | `reports/classification_report.txt` | Contains per-class precision, recall, and F1-score |
 | `reports/confusion_matrix.json` | Stores confusion matrix values and class labels |
 
+The current trained model used 3,520 usable female-speaker recordings across 8 emotion classes. The test set accuracy was 90%.
+
 ### Dataset Splitting
 
 The training script performs recording-level dataset splitting into:
@@ -318,6 +316,8 @@ The training script performs recording-level dataset splitting into:
 **Important:** Recording-level splitting does not guarantee speaker independence. If multiple recordings from the same speaker are present, clips from that speaker may appear across different splits.
 
 For more reliable evaluation, use a speaker-independent split based on speaker IDs so that recordings from the same individual do not appear in multiple subsets.
+
+The training pipeline calculates balanced class weights from the training split and applies them during model fitting to reduce the effect of class imbalance.
 
 ---
 
